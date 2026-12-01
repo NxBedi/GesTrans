@@ -1,9 +1,9 @@
 # نشر الواجهة على tewba.seheltech.com
 
-هذا المجلد يحتوي حزمة النشر الخاصة بالكوميت `1d7808e`
+هذا المجلد يحتوي حزمة النشر الخاصة بالكوميت `f644fa3`
 (صفحة كشف الحساب كصفحة كاملة + إبراز بطاقات نقدية الصندوق وإجمالي الديون وأرباح الحاويات
 + عنوان التبويب «مؤسسة التوبة» / «ETS TEWBA» + احتساب الدين القديم ضمن رأس المال
-+ إزالة مفهوم الديون المتأخرة).
++ إزالة الديون المتأخرة وحالة الدين وزر السجل وتاريخ الاستحقاق).
 
 > **ملاحظة:** التغييرات واجهة فقط (Frontend). الخادم الخلفي وقاعدة البيانات لم يتغيرا،
 > لذلك لا حاجة لإعادة تشغيل الـ backend.
@@ -12,21 +12,21 @@
 
 | الملف | الوصف |
 |---|---|
-| `tewba-frontend-1d7808e.tar.gz` | محتويات `frontend/dist` جاهزة للفك في جذر الموقع |
+| `tewba-frontend-f644fa3.tar.gz` | محتويات `frontend/dist` جاهزة للفك في جذر الموقع |
 | `deploy-tewba.sh` | سكربت نشر آمن: يتحقق من البصمة، يأخذ نسخة احتياطية، يفك الحزمة، يعمل `nginx -t` ثم يعيد التحميل |
 | `README.md` | هذا الملف |
 
 - بصمة الحزمة SHA256:
-  `fababe496e491bb0d975c003a1a5442eddb1725541ab9202e85710b526daf084`
+  `05bb7d534f0a849f0c2089e514896b63d9d5a14542431f73050832efccc9402e`
 - الأصول المتوقعة بعد النشر:
-  `assets/index-DDFLEiXE.js` و `assets/index-D46rPkdH.css`
+  `assets/index-h4YucmE3.js` و `assets/index-D46rPkdH.css`
 
 ## 1) رفع الحزمة إلى السيرفر
 
 من PowerShell على جهازك:
 
 ```powershell
-scp "C:\Users\LMR\projects\GesTrans\deploy\tewba-frontend-1d7808e.tar.gz" root@62.84.188.109:/tmp/
+scp "C:\Users\LMR\projects\GesTrans\deploy\tewba-frontend-f644fa3.tar.gz" root@62.84.188.109:/tmp/
 scp "C:\Users\LMR\projects\GesTrans\deploy\deploy-tewba.sh" root@62.84.188.109:/tmp/
 ```
 
@@ -35,14 +35,14 @@ scp "C:\Users\LMR\projects\GesTrans\deploy\deploy-tewba.sh" root@62.84.188.109:/
 ## 2) التنفيذ على السيرفر
 
 ```bash
-sudo bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-1d7808e.tar.gz
+sudo bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-f644fa3.tar.gz
 ```
 
 إذا لم يتمكن السكربت من اكتشاف مجلد الموقع تلقائياً:
 
 ```bash
 nginx -T | grep -nE 'server_name|root '
-sudo WEB_ROOT=/var/www/tewba bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-1d7808e.tar.gz
+sudo WEB_ROOT=/var/www/tewba bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-f644fa3.tar.gz
 ```
 
 ## 3) التحقق
@@ -54,7 +54,7 @@ curl -fsS https://tewba.seheltech.com/ | grep -oE 'assets/index-[A-Za-z0-9_-]+\.
 يجب أن يظهر:
 
 ```
-assets/index-DDFLEiXE.js
+assets/index-h4YucmE3.js
 assets/index-D46rPkdH.css
 ```
 
