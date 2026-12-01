@@ -48,7 +48,6 @@ export const DEBT_LABELS = {
   get paid() { return debtLabel('paid'); },
   get partial() { return debtLabel('partial'); },
   get due() { return debtLabel('due'); },
-  get overdue() { return debtLabel('overdue'); },
 };
 
 // badge class names stay language independent
@@ -56,7 +55,6 @@ export const DEBT_BADGE = {
   paid: 'badge-paid',
   partial: 'badge-partial',
   due: 'badge-due',
-  overdue: 'badge-overdue',
 };
 
 export const KIND_LABELS = {

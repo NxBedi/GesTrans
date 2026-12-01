@@ -105,7 +105,7 @@ router.get('/recent-payments', allowRoles('manager'), async (req, res) => {
 // GET /api/reports/customer-balances - what each customer owes (old debt + current containers)
 router.get('/customer-balances', allowRoles('manager'), async (req, res) => {
   const { rows } = await query(`
-    SELECT cu.id, cu.name AS customer_name, cu.phone, cu.email, cu.due_date, cu.opening_balance,
+    SELECT cu.id, cu.name AS customer_name, cu.phone, cu.email, cu.opening_balance,
            COALESCE((SELECT SUM(od.amount) FROM customer_old_debts od WHERE od.customer_id = cu.id), 0)::numeric AS old_debts,
            COUNT(c.id)::int AS container_count,
            COALESCE(SUM(p.final_price), 0)::numeric AS total_billed,
@@ -118,10 +118,9 @@ router.get('/customer-balances', allowRoles('manager'), async (req, res) => {
     FROM customers cu
     LEFT JOIN containers c ON c.customer_id = cu.id
     LEFT JOIN pricing p ON p.container_id = c.id
-    GROUP BY cu.id, cu.name, cu.phone, cu.email, cu.due_date, cu.opening_balance
+    GROUP BY cu.id, cu.name, cu.phone, cu.email, cu.opening_balance
     ORDER BY balance DESC
   `);
-  const today = new Date().toISOString().slice(0, 10);
   res.json(rows.map((r) => ({
     ...r,
     opening_balance: Number(r.opening_balance),
@@ -129,9 +128,9 @@ router.get('/customer-balances', allowRoles('manager'), async (req, res) => {
     total_billed: Number(r.total_billed),
     total_paid: Number(r.total_paid),
     balance: Number(r.balance),
-    // حالة الدين: مدفوع | جزئي | مستحق | متأخر (اعتماداً على الرصيد وتاريخ الاستحقاق)
+    // حالة الدين: مدفوع | جزئي | مستحق (حسب الرصيد والمبلغ المدفوع)
     debt_status: Number(r.balance) > 0
-      ? (r.due_date && String(r.due_date).slice(0, 10) < today ? 'overdue' : Number(r.total_paid) > 0 ? 'partial' : 'due')
+      ? (Number(r.total_paid) > 0 ? 'partial' : 'due')
       : 'paid',
   })));
 });
@@ -185,9 +184,8 @@ router.get('/dashboard', allowRoles('manager'), async (req, res) => {
              (cu.opening_balance
               + COALESCE((SELECT SUM(od.amount) FROM customer_old_debts od WHERE od.customer_id = cu.id),0)
               + COALESCE((SELECT SUM(p.final_price) FROM containers c2 JOIN pricing p ON p.container_id = c2.id WHERE c2.customer_id = cu.id),0)
-              - COALESCE((SELECT SUM(pay.amount) FROM payments pay WHERE pay.customer_id = cu.id),0))::numeric AS balance,
-             cu.due_date
-      FROM customers cu
+              - COALESCE((SELECT SUM(pay.amount) FROM payments pay WHERE pay.customer_id = cu.id),0))::numeric AS balance
+       FROM customers cu
     `),
     query(`
       SELECT
@@ -230,17 +228,12 @@ router.get('/dashboard', allowRoles('manager'), async (req, res) => {
   const prevIncome = Number(prevFlows.rows[0].income) || 0;
   const prevExpense = Number(prevFlows.rows[0].expense) || 0;
 
-  let totalDebt = 0, overdueAmount = 0, overdueCount = 0, debtors = 0;
-  const now = today;
+  let totalDebt = 0, debtors = 0;
   for (const r of debts.rows) {
     const b = Number(r.balance);
     if (b > 0) {
       totalDebt += b;
       debtors++;
-      if (r.due_date && String(r.due_date).slice(0, 10) < now) {
-        overdueAmount += b;
-        overdueCount++;
-      }
     }
   }
 
@@ -275,8 +268,6 @@ router.get('/dashboard', allowRoles('manager'), async (req, res) => {
     debts: {
       total: +totalDebt.toFixed(2),
       debtors,
-      overdue_count: overdueCount,
-      overdue_amount: +overdueAmount.toFixed(2),
     },
     containers: {
       total: totalContainers,

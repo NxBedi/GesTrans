@@ -102,7 +102,6 @@ button { font-family: inherit; }
 .badge-paid { background: var(--green-50); color: var(--green); }
 .badge-partial { background: var(--amber-50); color: var(--amber); }
 .badge-due { background: var(--primary-50); color: var(--primary); }
-.badge-overdue { background: var(--red-50); color: var(--red); }
 .badge-registered { background: #e0f2fe; color: #0369a1; }
 
 .franchise-ok { display: inline-block; background: var(--green-50); color: var(--green); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }

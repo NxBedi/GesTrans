@@ -53,7 +53,6 @@ export default function Dashboard() {
     const ex = dash?.expenses;
     return [
       { ico: '📒', bg: '#fef2f2', lbl: t('dashboard.totalDebts'), val: moneyFmt(d.total), sub: t('dashboard.debtorsCount', { count: d.debtors }), color: '#C0392B', featured: true, accent: '#C0392B', link: '/debts', linkTitle: t('dashboard.openDebts') },
-      { ico: '⏰', bg: '#fff7ed', lbl: t('dashboard.overdueDebts'), val: moneyFmt(d.overdue_amount), sub: t('dashboard.overdueCount', { count: d.overdue_count }), color: '#d97706', link: '/debts', linkTitle: t('dashboard.openDebts') },
       { ico: '📉', bg: '#fef2f2', lbl: t('dashboard.totalExpenses'), val: moneyFmt(dash?.total_expenses ?? ex?.total), sub: t('dashboard.expensesSub'), linkTitle: t('dashboard.expensesBreakdown', { institution: moneyFmt(ex?.institution), salaries: moneyFmt(ex?.salaries) }) },
       { ico: '📦', bg: '#eff6ff', lbl: t('dashboard.runningContainers'), val: c?.present || 0, sub: t('dashboard.runningSub'), link: '/containers', linkTitle: t('dashboard.openContainers') },
       { ico: '🔒', bg: '#f0fdf4', lbl: t('dashboard.readyForPricing'), val: c?.in_transit || 0, sub: t('dashboard.readySub'), link: '/pricing-queue', linkTitle: t('dashboard.openPricing') },

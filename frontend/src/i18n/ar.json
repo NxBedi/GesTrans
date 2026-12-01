@@ -107,8 +107,6 @@
     "totalDebts": "إجمالي الديون",
     "debtorsCount": "{count} عميل مدين",
     "openDebts": "فتح قائمة العملاء والديون",
-    "overdueDebts": "ديون متأخرة",
-    "overdueCount": "{count} حالات متأخرة",
     "totalExpenses": "المصاريف الاجمالية",
     "expensesSub": "مصاريف المؤسسة + رواتب العمال",
     "expensesBreakdown": "مصاريف المؤسسة {institution} + رواتب العمال {salaries}",
@@ -187,8 +185,7 @@
   "debtStatus": {
     "paid": "مدفوع",
     "partial": "جزئي",
-    "due": "مستحق",
-    "overdue": "متأخر"
+    "due": "مستحق"
   },
   "kinds": {
     "adjust": "تسوية الصندوق",
@@ -516,12 +513,10 @@
   },
   "debts": {
     "title": "العملاء والديون",
-    "subtitle": "تتبع أرصدة العملاء: المدفوع، المتبقي، حالات الاستحقاق والتأخر",
+    "subtitle": "تتبع أرصدة العملاء: المدفوع، المتبقي، وحالة الحساب",
     "newCustomer": "زبون جديد",
     "oldDebt": "دين قديم",
     "kpiTotal": "إجمالي الديون",
-    "kpiOverdue": "ديون متأخرة",
-    "overdueCount": "{count} عميل متأخر",
     "kpiDebtors": "عملاء مدينون",
     "kpiSettled": "عملاء يسددون",
     "listTitle": "قائمة الأرصدة",
@@ -534,7 +529,6 @@
     "colPaid": "المدفوع",
     "colBalance": "المتبقي",
     "colLastPayment": "آخر دفعة",
-    "colDueDate": "تاريخ الاستحقاق",
     "noMatch": "لا توجد بيانات مطابقة",
     "btnPayment": "دفعة",
     "btnStatement": "كشف حساب",
@@ -548,9 +542,6 @@
     "fieldDate": "التاريخ *",
     "payNotesPlaceholder": "مثال: دفعة نقدية / تحويل",
     "savePayment": "حفظ الدفعة",
-    "dueTitle": "تاريخ استحقاق — {name}",
-    "dueSub": "تُحسب حالات التأخر اعتماداً على هذا التاريخ",
-    "fieldDueDate": "تاريخ الاستحقاق",
     "oldTitle": "تسجيل دين قديم (رصيد سابق)",
     "oldSub": "يُضاف إلى حساب الزبون بتاريخه الأصلي، يظهر في كشف الحساب، ولا يؤثر على الصندوق، ويُضاف إلى رأس المال، وإذا تم تحصيله يدخل في الصندوق",
     "fieldCustomer": "العميل *",
@@ -572,7 +563,6 @@
     "errName": "اسم العميل مطلوب",
     "toastPayment": "تم تسجيل دفعة {amount} لصالح {name}",
     "toastPaymentDeleted": "تم حذف الدفعة",
-    "toastDueUpdated": "تم تحديث تاريخ الاستحقاق",
     "toastOldDebt": "تم تسجيل دين قديم {amount} لصالح {name}",
     "toastCustomerAdded": "تمت إضافة العميل {name}",
     "confirmDeletePayment": "حذف الدفعة بمبلغ {amount} بتاريخ {date}؟",
@@ -727,8 +717,7 @@
     "debtsTitle": "تقرير ديون العملاء",
     "debtsFile": "تقرير_الديون",
     "debtsToast": "تم تصدير تقرير الديون",
-    "debtsSummary": "إجمالي الديون: {total} — متأخر: {overdue} عن {count} عميل",
-    "overdueCount": "ديون متأخرة ({count})",
+    "debtsSummary": "إجمالي الديون: {total} — عدد الزبائن: {count}",
     "customerCount": "عدد العملاء"
   },
   "financial": {

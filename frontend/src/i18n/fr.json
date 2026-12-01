@@ -107,8 +107,6 @@
     "totalDebts": "Total des créances",
     "debtorsCount": "{count} client(s) débiteur(s)",
     "openDebts": "Ouvrir la liste des clients & créances",
-    "overdueDebts": "Créances en retard",
-    "overdueCount": "{count} cas en retard",
     "totalExpenses": "Dépenses totales",
     "expensesSub": "Dépenses société + salaires",
     "expensesBreakdown": "Dépenses société {institution} + salaires {salaries}",
@@ -187,8 +185,7 @@
   "debtStatus": {
     "paid": "Payé",
     "partial": "Partiel",
-    "due": "Dû",
-    "overdue": "En retard"
+    "due": "Dû"
   },
   "kinds": {
     "adjust": "Ajustement de caisse",
@@ -516,12 +513,10 @@
   },
   "debts": {
     "title": "Clients & créances",
-    "subtitle": "Suivez les soldes clients : payé, restant dû, échéances et retards",
+    "subtitle": "Suivez les soldes clients : payé, restant dû et état du compte",
     "newCustomer": "Nouveau client",
     "oldDebt": "Créance antérieure",
     "kpiTotal": "Total des créances",
-    "kpiOverdue": "Créances en retard",
-    "overdueCount": "{count} client(s) en retard",
     "kpiDebtors": "Clients débiteurs",
     "kpiSettled": "Clients à jour",
     "listTitle": "Liste des soldes",
@@ -534,7 +529,6 @@
     "colPaid": "Payé",
     "colBalance": "Restant dû",
     "colLastPayment": "Dernier paiement",
-    "colDueDate": "Date d'échéance",
     "noMatch": "Aucune donnée correspondante",
     "btnPayment": "Paiement",
     "btnStatement": "Relevé de compte",
@@ -548,9 +542,6 @@
     "fieldDate": "Date *",
     "payNotesPlaceholder": "Ex. : paiement en espèces / virement",
     "savePayment": "Enregistrer le paiement",
-    "dueTitle": "Date d'échéance — {name}",
-    "dueSub": "Les retards sont calculés à partir de cette date",
-    "fieldDueDate": "Date d'échéance",
     "oldTitle": "Enregistrer une créance antérieure (solde reporté)",
     "oldSub": "Ajoutée au compte du client à sa date d'origine ; visible dans le relevé de compte, sans effet sur la caisse, et ajoutée au capital ; une fois encaissée, elle entre dans la caisse",
     "fieldCustomer": "Client *",
@@ -572,7 +563,6 @@
     "errName": "Le nom du client est obligatoire",
     "toastPayment": "Paiement de {amount} enregistré pour {name}",
     "toastPaymentDeleted": "Paiement supprimé",
-    "toastDueUpdated": "Date d'échéance mise à jour",
     "toastOldDebt": "Créance antérieure de {amount} enregistrée pour {name}",
     "toastCustomerAdded": "Client {name} ajouté",
     "confirmDeletePayment": "Supprimer le paiement de {amount} daté du {date} ?",
@@ -727,8 +717,7 @@
     "debtsTitle": "Rapport des créances clients",
     "debtsFile": "rapport_creances",
     "debtsToast": "Rapport des créances exporté",
-    "debtsSummary": "Total des créances : {total} — en retard : {overdue} pour {count} client(s)",
-    "overdueCount": "Créances en retard ({count})",
+    "debtsSummary": "Total des créances : {total} — nombre de clients : {count}",
     "customerCount": "Nombre de clients"
   },
   "financial": {

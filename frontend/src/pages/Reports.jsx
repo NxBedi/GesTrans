@@ -431,8 +431,6 @@ function DebtsReport() {
   useEffect(() => { reportsApi.balances().then(setRows).catch(() => {}); }, []);
 
   const totalDebt = rows.reduce((s, r) => s + Math.max(Number(r.balance), 0), 0);
-  const overdue = rows.filter((r) => r.debt_status === 'overdue');
-  const overdueAmt = overdue.reduce((s, r) => s + Math.max(Number(r.balance), 0), 0);
 
   const doExport = (kind) => {
     const headers = [
@@ -449,7 +447,7 @@ function DebtsReport() {
       total_billed: money(r.total_billed), total_paid: money(r.total_paid), balance: money(r.balance),
       debt_status: debtLabel(r.debt_status),
     }));
-    const sub = t('reports.debtsSummary', { total: money(totalDebt), overdue: money(overdueAmt), count: overdue.length });
+    const sub = t('reports.debtsSummary', { total: money(totalDebt), count: rows.length });
     if (kind === 'excel') exportExcel(t('reports.debtsFile'), headers, data);
     else exportPdf(t('reports.debtsTitle'), headers, data, sub);
     toast(t('reports.debtsToast'), 'info');
@@ -462,14 +460,10 @@ function DebtsReport() {
         <button className="btn btn-outline btn-sm" onClick={() => doExport('pdf')}>📄 {t('common.exportPdf')}</button>
       </div>
 
-      <div className="grid grid-3" style={{ marginBottom: 16 }}>
+      <div className="grid grid-2" style={{ marginBottom: 16 }}>
         <div className="card stat-card">
           <div className="stat-value" style={{ color: '#d97706' }}>{fmt(totalDebt)}</div>
           <div className="stat-label">{t('dashboard.totalDebts')}</div>
-        </div>
-        <div className="card stat-card">
-          <div className="stat-value" style={{ color: '#dc2626' }}>{fmt(overdueAmt)}</div>
-          <div className="stat-label">{t('reports.overdueCount', { count: overdue.length })}</div>
         </div>
         <div className="card stat-card">
           <div className="stat-value">{rows.length}</div>
@@ -490,7 +484,7 @@ function DebtsReport() {
                 <td className="nowrap">{fmt(r.total_billed)}</td>
                 <td className="nowrap" style={{ color: '#16a34a' }}>{fmt(r.total_paid)}</td>
                 <td className="nowrap" style={{ fontWeight: 800, color: Number(r.balance) > 0 ? '#d97706' : '#16a34a' }}>{fmt(r.balance)}</td>
-                <td><span className={`badge ${r.debt_status === 'paid' ? 'badge-paid' : r.debt_status === 'partial' ? 'badge-partial' : r.debt_status === 'overdue' ? 'badge-overdue' : 'badge-due'}`}>{debtLabel(r.debt_status)}</span></td>
+                <td><span className={`badge ${r.debt_status === 'paid' ? 'badge-paid' : r.debt_status === 'partial' ? 'badge-partial' : 'badge-due'}`}>{debtLabel(r.debt_status)}</span></td>
               </tr>
             ))}
           </tbody>

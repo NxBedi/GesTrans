@@ -37,12 +37,9 @@ CREATE TABLE IF NOT EXISTS customers (
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS opening_balance NUMERIC(14,2) NOT NULL DEFAULT 0;
 -- الدين القديم يبقى داخل حساب كل زبون (opening_balance) ويُسدد بالإيداع مثل بقية الحسابات
 ALTER TABLE customers DROP COLUMN IF EXISTS opening_balance_migrated;
--- تاريخ الاستحقاق: تاريخ واجب السداد لكل زبون (خاضع للديون الحالية) لإظهار حالة دين (مستحق/متأخر)
-ALTER TABLE customers ADD COLUMN IF NOT EXISTS due_date DATE;
-
 -- ---------- customer old debts (دين قديم / رصيد سابق لكل زبون) ----------
 -- رصيد سابق يُسجَّل داخل حساب الزبون بتاريخه الأصلي؛ يظهر في كشف الحساب،
--- يرفع رصيد الدين لدى الزبون، ولا يؤثر أبداً على الصندوق أو رأس المال (ليس حركة نقدية).
+-- يرفع رصيد الدين لدى الزبون ويُضاف إلى رأس المال، دون أن يلمس الصندوق حتى يُحصَّل.
 CREATE TABLE IF NOT EXISTS customer_old_debts (
   id          SERIAL PRIMARY KEY,
   customer_id INT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,

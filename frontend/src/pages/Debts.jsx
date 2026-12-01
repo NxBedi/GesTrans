@@ -25,8 +25,6 @@ export default function Debts() {
   const [payErr, setPayErr] = useState('');
   const [history, setHistory] = useState(null);
   const [paying, setPaying] = useState(false);
-  const [dueForm, setDueForm] = useState(null);
-  const [dueDate, setDueDate] = useState('');
   const [showNew, setShowNew] = useState(false);
   const [newForm, setNewForm] = useState({ name: '', phone: '', address: '', notes: '' });
   const [newErr, setNewErr] = useState('');
@@ -41,7 +39,6 @@ export default function Debts() {
 
   const statusOpts = [
     { v: '', l: t('common.allStatuses') },
-    { v: 'overdue', l: debtLabel('overdue') },
     { v: 'partial', l: debtLabel('partial') },
     { v: 'due', l: debtLabel('due') },
     { v: 'paid', l: debtLabel('paid') },
@@ -61,18 +58,11 @@ export default function Debts() {
       );
     }
     if (status) list = list.filter((r) => r.debt_status === status);
-    return [...list].sort((a, b) => {
-      const oa = a.debt_status === 'overdue' ? 1 : 0;
-      const ob = b.debt_status === 'overdue' ? 1 : 0;
-      if (oa !== ob) return ob - oa;
-      return Number(b.balance) - Number(a.balance);
-    });
+    return [...list].sort((a, b) => Number(b.balance) - Number(a.balance));
   }, [rows, q, status]);
 
   const totals = useMemo(() => ({
     total: rows.reduce((s, r) => s + Math.max(Number(r.balance), 0), 0),
-    overdue: rows.filter((r) => r.debt_status === 'overdue').reduce((s, r) => s + Math.max(Number(r.balance), 0), 0),
-    overdue_count: rows.filter((r) => r.debt_status === 'overdue').length,
     debtors: rows.filter((r) => Number(r.balance) > 0).length,
   }), [rows]);
 
@@ -121,17 +111,6 @@ export default function Debts() {
       await customersApi.removePayment(customer.id, pay.id);
       toast(t('debts.toastPaymentDeleted'));
       viewHistory(customer);
-      load();
-      refreshDashboard();
-    } catch (err) { toast(err.message, 'error'); }
-  };
-
-  const saveDueDate = async (e) => {
-    e.preventDefault();
-    try {
-      await customersApi.update(dueForm.id, { due_date: dueDate || null });
-      toast(t('debts.toastDueUpdated'));
-      setDueForm(null);
       load();
       refreshDashboard();
     } catch (err) { toast(err.message, 'error'); }
@@ -232,14 +211,6 @@ export default function Debts() {
           </div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-icon" style={{ background: '#fff7ed' }}>⏰</div>
-          <div className="kpi-body">
-            <div className="kpi-label">{t('debts.kpiOverdue')}</div>
-            <div className="kpi-value">{fmt(totals.overdue)}</div>
-            <div className="kpi-sub">{t('debts.overdueCount', { count: totals.overdue_count })}</div>
-          </div>
-        </div>
-        <div className="kpi-card">
           <div className="kpi-icon" style={{ background: '#eff6ff' }}>👥</div>
           <div className="kpi-body">
             <div className="kpi-label">{t('debts.kpiDebtors')}</div>
@@ -291,8 +262,7 @@ export default function Debts() {
                 <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                   <button className="btn btn-success btn-sm" onClick={() => openPay(r)}>💳 {t('debts.btnPayment')}</button>{' '}
                   <button className="btn btn-primary btn-sm" onClick={() => navigate(`/clients/${r.id}/compte`, { state: { back: '/debts', backState: { q, status } } })}>{t('debts.btnStatement')}</button>{' '}
-                  <button className="btn btn-outline btn-sm" onClick={() => viewHistory(r)}>{t('debts.btnHistory')}</button>{' '}
-                  <button className="btn btn-outline btn-sm" onClick={() => { setDueForm(r); setDueDate(r.due_date ? String(r.due_date).slice(0, 10) : ''); }}>📅</button>
+                  <button className="btn btn-outline btn-sm" onClick={() => viewHistory(r)}>{t('debts.btnHistory')}</button>
                 </td>
               </tr>
             ))}
@@ -351,23 +321,6 @@ export default function Debts() {
             <div className="modal-actions">
               <button className="btn btn-outline" type="button" onClick={() => setShowPay(null)}>{t('common.cancel')}</button>
               <button className="btn btn-success" type="submit" disabled={paying}>{paying ? '...' : t('debts.savePayment')}</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {dueForm && (
-        <div className="modal-overlay" onClick={() => setDueForm(null)}>
-          <form className="modal" style={{ maxWidth: 400 }} onClick={(e) => e.stopPropagation()} onSubmit={saveDueDate}>
-            <div className="modal-title">{t('debts.dueTitle', { name: dueForm.customer_name })}</div>
-            <div className="modal-sub">{t('debts.dueSub')}</div>
-            <div className="form-row">
-              <label className="form-label">{t('debts.fieldDueDate')}</label>
-              <input className="input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-            </div>
-            <div className="modal-actions">
-              <button className="btn btn-outline" type="button" onClick={() => setDueForm(null)}>{t('common.cancel')}</button>
-              <button className="btn btn-primary" type="submit">{t('common.save')}</button>
             </div>
           </form>
         </div>
