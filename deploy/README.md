@@ -6,8 +6,9 @@
 + إزالة الديون المتأخرة وحالة الدين وزر السجل وتاريخ الاستحقاق
 + نافذة منبثقة مستقلة لتسجيل LIQUIDATION).
 
-> **ملاحظة:** التغييرات واجهة فقط (Frontend). الخادم الخلفي وقاعدة البيانات لم يتغيرا،
-> لذلك لا حاجة لإعادة تشغيل الـ backend.
+> **ملاحظة:** الحزمة نفسها تحتوي الواجهة فقط، لكن التعديلات الأخيرة شملت الخادم الخلفي أيضاً
+> (احتساب الدين القديم ضمن رأس المال، إزالة المتأخرات وحالة الدين). لذلك يجب تحديث الكود على
+> السيرفر وإعادة تشغيل خدمة الـ backend بعد فك الحزمة، وإلا ستبقى بعض القيم قديمة.
 
 ## الملفات
 
@@ -44,6 +45,20 @@ sudo bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-c5e9661.tar.gz
 ```bash
 nginx -T | grep -nE 'server_name|root '
 sudo WEB_ROOT=/var/www/tewba bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-c5e9661.tar.gz
+```
+
+### تحديث الخادم الخلفي (مطلوب أيضاً)
+على السيرفر، داخل مجلد المشروع (عدّل المسار حسب إعدادك):
+
+```bash
+cd /var/www/gestrans/backend     # أو المسار الفعلي للمشروع
+git pull origin main
+npm install --omit=dev
+# ثم أعد تشغيل الخدمة حسب نظامك، إحدى هذه الطرق:
+sudo systemctl restart customs-backend
+# أو: pm2 restart customs-backend
+# أو إن كان Docker: docker compose restart backend
+curl -fsS http://localhost:4000/api/health
 ```
 
 ## 3) التحقق
