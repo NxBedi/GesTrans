@@ -12,7 +12,6 @@ import {
   getDir,
   getLocale,
   statusLabel,
-  debtLabel,
   kindLabel,
   roleLabel,
   companyName,
@@ -29,7 +28,6 @@ export {
   getDir,
   getLocale,
   statusLabel,
-  debtLabel,
   kindLabel,
   roleLabel,
   companyName,
@@ -42,19 +40,6 @@ export const STATUS_LABELS = {
   get processing() { return statusLabel('processing'); },
   get closed() { return statusLabel('closed'); },
   get priced() { return statusLabel('priced'); },
-};
-
-export const DEBT_LABELS = {
-  get paid() { return debtLabel('paid'); },
-  get partial() { return debtLabel('partial'); },
-  get due() { return debtLabel('due'); },
-};
-
-// badge class names stay language independent
-export const DEBT_BADGE = {
-  paid: 'badge-paid',
-  partial: 'badge-partial',
-  due: 'badge-due',
 };
 
 export const KIND_LABELS = {

@@ -128,10 +128,6 @@ router.get('/customer-balances', allowRoles('manager'), async (req, res) => {
     total_billed: Number(r.total_billed),
     total_paid: Number(r.total_paid),
     balance: Number(r.balance),
-    // حالة الدين: مدفوع | جزئي | مستحق (حسب الرصيد والمبلغ المدفوع)
-    debt_status: Number(r.balance) > 0
-      ? (Number(r.total_paid) > 0 ? 'partial' : 'due')
-      : 'paid',
   })));
 });
 

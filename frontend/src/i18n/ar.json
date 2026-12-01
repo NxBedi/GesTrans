@@ -182,11 +182,6 @@
     "closedShort": "جاهزة للتسعير",
     "pricedShort": "مسعّرة"
   },
-  "debtStatus": {
-    "paid": "مدفوع",
-    "partial": "جزئي",
-    "due": "مستحق"
-  },
   "kinds": {
     "adjust": "تسوية الصندوق",
     "capital": "رأس المال",
@@ -532,7 +527,6 @@
     "noMatch": "لا توجد بيانات مطابقة",
     "btnPayment": "دفعة",
     "btnStatement": "كشف حساب",
-    "btnHistory": "سجل",
     "newSub": "أضف عميلاً جديداً لتتبع ديونه وتسجيل الحاويات باسمه",
     "fieldName": "اسم العميل *",
     "saveCustomer": "حفظ العميل",
@@ -552,20 +546,14 @@
     "oldNotesPlaceholder": "مثلاً: دين سابق من النظام القديم 2024",
     "saving": "جارٍ الحفظ...",
     "saveOldDebt": "حفظ الدين القديم",
-    "historyTitle": "سجل دفعات — {name}",
-    "historyPaid": "إجمالي المدفوعات:",
-    "historyRemaining": "المتبقي:",
-    "noPayments": "لا توجد دفعات مسجلة",
     "errAmount": "أدخل مبلغاً صحيحاً أكبر من صفر",
     "errCustomer": "اختر العميل",
     "errDateRequired": "تاريخ الدين الأصلي مطلوب",
     "errFutureDate": "تاريخ الدين القديم لا يمكن أن يكون في المستقبل",
     "errName": "اسم العميل مطلوب",
     "toastPayment": "تم تسجيل دفعة {amount} لصالح {name}",
-    "toastPaymentDeleted": "تم حذف الدفعة",
     "toastOldDebt": "تم تسجيل دين قديم {amount} لصالح {name}",
     "toastCustomerAdded": "تمت إضافة العميل {name}",
-    "confirmDeletePayment": "حذف الدفعة بمبلغ {amount} بتاريخ {date}؟",
     "exportFile": "ديون_العملاء"
   },
   "customers": {
@@ -713,7 +701,6 @@
     "colPaid": "المدفوع",
     "colRemaining": "المتبقي",
     "colLastPayment": "آخر دفعة",
-    "colDue": "الاستحقاق",
     "debtsTitle": "تقرير ديون العملاء",
     "debtsFile": "تقرير_الديون",
     "debtsToast": "تم تصدير تقرير الديون",

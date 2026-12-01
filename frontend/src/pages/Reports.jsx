@@ -424,7 +424,7 @@ function PaymentsReport() {
 }
 
 function DebtsReport() {
-  const { t, fmt, money, debtLabel } = useI18n();
+  const { t, fmt, money } = useI18n();
   const [rows, setRows] = useState([]);
   const { toast } = useFeedback();
 
@@ -440,12 +440,10 @@ function DebtsReport() {
       { key: 'total_billed', header: t('reports.colBilled') },
       { key: 'total_paid', header: t('reports.colPaid') },
       { key: 'balance', header: t('reports.colRemaining') },
-      { key: 'debt_status', header: t('common.status') },
     ];
     const data = rows.map((r) => ({
       ...r,
       total_billed: money(r.total_billed), total_paid: money(r.total_paid), balance: money(r.balance),
-      debt_status: debtLabel(r.debt_status),
     }));
     const sub = t('reports.debtsSummary', { total: money(totalDebt), count: rows.length });
     if (kind === 'excel') exportExcel(t('reports.debtsFile'), headers, data);
@@ -474,17 +472,16 @@ function DebtsReport() {
       <div className="card" style={{ padding: 0, overflow: 'auto' }}>
         <table className="table">
           <thead>
-            <tr><th>{t('common.customerName')}</th><th>{t('reports.colBilled')}</th><th>{t('reports.colPaid')}</th><th>{t('reports.colRemaining')}</th><th>{t('common.status')}</th></tr>
+            <tr><th>{t('common.customerName')}</th><th>{t('reports.colBilled')}</th><th>{t('reports.colPaid')}</th><th>{t('reports.colRemaining')}</th></tr>
           </thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan="5" className="muted" style={{ textAlign: 'center', padding: 20 }}>{t('common.noData')}</td></tr>}
+            {rows.length === 0 && <tr><td colSpan="4" className="muted" style={{ textAlign: 'center', padding: 20 }}>{t('common.noData')}</td></tr>}
             {rows.map((r) => (
               <tr key={r.id}>
                 <td style={{ fontWeight: 700 }}>{r.customer_name}</td>
                 <td className="nowrap">{fmt(r.total_billed)}</td>
                 <td className="nowrap" style={{ color: '#16a34a' }}>{fmt(r.total_paid)}</td>
                 <td className="nowrap" style={{ fontWeight: 800, color: Number(r.balance) > 0 ? '#d97706' : '#16a34a' }}>{fmt(r.balance)}</td>
-                <td><span className={`badge ${r.debt_status === 'paid' ? 'badge-paid' : r.debt_status === 'partial' ? 'badge-partial' : 'badge-due'}`}>{debtLabel(r.debt_status)}</span></td>
               </tr>
             ))}
           </tbody>

@@ -153,7 +153,6 @@ function domainLabel(ns, code) {
 }
 
 export const statusLabel = (code) => domainLabel('status', code);
-export const debtLabel = (code) => domainLabel('debtStatus', code);
 export const kindLabel = (code) => domainLabel('kinds', code);
 export const roleLabel = (code) => domainLabel('roles', code);
 

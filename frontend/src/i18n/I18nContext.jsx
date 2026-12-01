@@ -50,7 +50,6 @@ export function I18nProvider({ children }) {
       dlong: (iso) => rt.dlong(iso),
       dtm: (iso) => rt.dtm(iso),
       statusLabel: (code) => label('status', code),
-      debtLabel: (code) => label('debtStatus', code),
       kindLabel: (code) => label('kinds', code),
       roleLabel: (code) => label('roles', code),
       companyName: (company) => rt.companyName(company),

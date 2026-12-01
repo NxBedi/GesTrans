@@ -182,11 +182,6 @@
     "closedShort": "Prêt à tarifer",
     "pricedShort": "Tarifé"
   },
-  "debtStatus": {
-    "paid": "Payé",
-    "partial": "Partiel",
-    "due": "Dû"
-  },
   "kinds": {
     "adjust": "Ajustement de caisse",
     "capital": "Capital",
@@ -532,7 +527,6 @@
     "noMatch": "Aucune donnée correspondante",
     "btnPayment": "Paiement",
     "btnStatement": "Relevé de compte",
-    "btnHistory": "Historique",
     "newSub": "Ajoutez un client pour suivre ses créances et enregistrer des conteneurs à son nom",
     "fieldName": "Nom du client *",
     "saveCustomer": "Enregistrer le client",
@@ -552,20 +546,14 @@
     "oldNotesPlaceholder": "Ex. : créance reprise de l'ancien système 2024",
     "saving": "Enregistrement...",
     "saveOldDebt": "Enregistrer la créance antérieure",
-    "historyTitle": "Historique des paiements — {name}",
-    "historyPaid": "Total des paiements :",
-    "historyRemaining": "Restant dû :",
-    "noPayments": "Aucun paiement enregistré",
     "errAmount": "Saisissez un montant valide supérieur à zéro",
     "errCustomer": "Sélectionnez le client",
     "errDateRequired": "La date d'origine de la créance est obligatoire",
     "errFutureDate": "La date de la créance antérieure ne peut pas être dans le futur",
     "errName": "Le nom du client est obligatoire",
     "toastPayment": "Paiement de {amount} enregistré pour {name}",
-    "toastPaymentDeleted": "Paiement supprimé",
     "toastOldDebt": "Créance antérieure de {amount} enregistrée pour {name}",
     "toastCustomerAdded": "Client {name} ajouté",
-    "confirmDeletePayment": "Supprimer le paiement de {amount} daté du {date} ?",
     "exportFile": "creances_clients"
   },
   "customers": {
@@ -713,7 +701,6 @@
     "colPaid": "Payé",
     "colRemaining": "Restant dû",
     "colLastPayment": "Dernier paiement",
-    "colDue": "Échéance",
     "debtsTitle": "Rapport des créances clients",
     "debtsFile": "rapport_creances",
     "debtsToast": "Rapport des créances exporté",

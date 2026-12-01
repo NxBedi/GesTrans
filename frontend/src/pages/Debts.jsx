@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { reportsApi, customersApi } from '../utils/api.js';
 import { refreshDashboard } from '../utils/refresh.js';
-import { DEBT_BADGE } from '../utils/format.js';
 import { exportExcel } from '../utils/export.js';
 import { useFeedback } from '../components/Feedback.jsx';
 import { useI18n } from '../i18n/I18nContext.jsx';
@@ -12,18 +11,16 @@ function today() {
 }
 
 export default function Debts() {
-  const { t, fmt, money, dmy, debtLabel } = useI18n();
-  const { toast, confirm } = useFeedback();
+  const { t, fmt, money } = useI18n();
+  const { toast } = useFeedback();
   const navigate = useNavigate();
   const location = useLocation();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState(() => location.state?.q || '');
-  const [status, setStatus] = useState(() => location.state?.status || '');
   const [showPay, setShowPay] = useState(null);
   const [payForm, setPayForm] = useState({ amount: '', payment_date: today(), notes: '' });
   const [payErr, setPayErr] = useState('');
-  const [history, setHistory] = useState(null);
   const [paying, setPaying] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [newForm, setNewForm] = useState({ name: '', phone: '', address: '', notes: '' });
@@ -36,13 +33,6 @@ export default function Debts() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [odSearch, setOdSearch] = useState('');
   const [odOpen, setOdOpen] = useState(false);
-
-  const statusOpts = [
-    { v: '', l: t('common.allStatuses') },
-    { v: 'partial', l: debtLabel('partial') },
-    { v: 'due', l: debtLabel('due') },
-    { v: 'paid', l: debtLabel('paid') },
-  ];
 
   const load = () => {
     reportsApi.balances().then(setRows).catch(() => {}).finally(() => setLoading(false));
@@ -57,9 +47,8 @@ export default function Debts() {
         [r.customer_name, r.phone, r.email].some((v) => String(v || '').toLowerCase().includes(s))
       );
     }
-    if (status) list = list.filter((r) => r.debt_status === status);
     return [...list].sort((a, b) => Number(b.balance) - Number(a.balance));
-  }, [rows, q, status]);
+  }, [rows, q]);
 
   const totals = useMemo(() => ({
     total: rows.reduce((s, r) => s + Math.max(Number(r.balance), 0), 0),
@@ -96,24 +85,6 @@ export default function Debts() {
       refreshDashboard();
     } catch (err) { setPayErr(err.message); }
     finally { setPaying(false); }
-  };
-
-  const viewHistory = async (row) => {
-    try {
-      const p = await customersApi.payments(row.id);
-      setHistory({ customer: row, payments: p });
-    } catch (err) { toast(err.message, 'error'); }
-  };
-
-  const removePayment = async (pay, customer) => {
-    if (!(await confirm(t('debts.confirmDeletePayment', { amount: fmt(pay.amount), date: dmy(pay.payment_date) }), { danger: true, okLabel: t('common.delete') }))) return;
-    try {
-      await customersApi.removePayment(customer.id, pay.id);
-      toast(t('debts.toastPaymentDeleted'));
-      viewHistory(customer);
-      load();
-      refreshDashboard();
-    } catch (err) { toast(err.message, 'error'); }
   };
 
   const openNew = () => { setNewForm({ name: '', phone: '', address: '', notes: '' }); setNewErr(''); setShowNew(true); };
@@ -175,16 +146,12 @@ export default function Debts() {
       { key: 'old_debts', header: t('debts.colOldDebt') },
       { key: 'total_paid', header: t('debts.colPaid') },
       { key: 'balance', header: t('debts.colBalance') },
-
-      { key: 'debt_status', header: t('common.status') },
     ], filtered.map((r) => ({
       ...r,
       total_billed: money(r.total_billed),
       old_debts: money(r.old_debts),
       total_paid: money(r.total_paid),
       balance: money(r.balance),
-
-      debt_status: debtLabel(r.debt_status),
     })));
   };
 
@@ -231,22 +198,19 @@ export default function Debts() {
           <div className="card-title">{t('debts.listTitle')}</div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <input className="input" style={{ width: 230 }} placeholder={t('debts.searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} />
-            <select className="select" style={{ width: 150 }} value={status} onChange={(e) => setStatus(e.target.value)}>
-              {statusOpts.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-            </select>
           </div>
         </div>
         <table className="table" style={{ minWidth: 1000 }}>
           <thead>
             <tr>
               <th>{t('debts.colCustomer')}</th><th>{t('debts.colPhone')}</th><th>{t('debts.colContainers')}</th><th>{t('debts.colBilled')}</th>
-              <th>{t('debts.colOldDebt')}</th><th>{t('debts.colPaid')}</th><th>{t('debts.colBalance')}</th><th>{t('common.status')}</th><th style={{ textAlign: 'center' }}>{t('common.actions')}</th>
+              <th>{t('debts.colOldDebt')}</th><th>{t('debts.colPaid')}</th><th>{t('debts.colBalance')}</th><th style={{ textAlign: 'center' }}>{t('common.actions')}</th>
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan="9"><div className="empty-state"><span className="spinner" /></div></td></tr>}
+            {loading && <tr><td colSpan="8"><div className="empty-state"><span className="spinner" /></div></td></tr>}
             {!loading && filtered.length === 0 && (
-              <tr><td colSpan="9"><div className="empty-state"><span className="empty-ico">📭</span>{t('debts.noMatch')}</div></td></tr>
+              <tr><td colSpan="8"><div className="empty-state"><span className="empty-ico">📭</span>{t('debts.noMatch')}</div></td></tr>
             )}
             {filtered.map((r) => (
               <tr key={r.id}>
@@ -258,11 +222,9 @@ export default function Debts() {
                 <td className="nowrap" style={{ color: '#16a34a', fontWeight: 700 }}>{fmt(r.total_paid)}</td>
                 <td className="nowrap" style={{ fontWeight: 800, color: Number(r.balance) > 0 ? '#d97706' : '#16a34a' }}>{fmt(r.balance)}</td>
 
-                <td><span className={`badge ${DEBT_BADGE[r.debt_status] || 'badge-due'}`}>{debtLabel(r.debt_status)}</span></td>
                 <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                   <button className="btn btn-success btn-sm" onClick={() => openPay(r)}>💳 {t('debts.btnPayment')}</button>{' '}
-                  <button className="btn btn-primary btn-sm" onClick={() => navigate(`/clients/${r.id}/compte`, { state: { back: '/debts', backState: { q, status } } })}>{t('debts.btnStatement')}</button>{' '}
-                  <button className="btn btn-outline btn-sm" onClick={() => viewHistory(r)}>{t('debts.btnHistory')}</button>
+                  <button className="btn btn-primary btn-sm" onClick={() => navigate(`/clients/${r.id}/compte`, { state: { back: '/debts', backState: { q } } })}>{t('debts.btnStatement')}</button>
                 </td>
               </tr>
             ))}
@@ -382,33 +344,6 @@ export default function Debts() {
         </div>
       )}
 
-      {history && (
-        <div className="modal-overlay" onClick={() => setHistory(null)}>
-          <div className="modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-title">{t('debts.historyTitle', { name: history.customer.customer_name })}</div>
-            <div className="modal-sub">{t('debts.historyPaid')} <b style={{ color: '#16a34a' }}>{fmt(history.customer.total_paid)}</b> — {t('debts.historyRemaining')} <b style={{ color: '#d97706' }}>{fmt(history.customer.balance)}</b></div>
-            {history.payments.length === 0 && <div className="empty-state"><span className="empty-ico">💤</span>{t('debts.noPayments')}</div>}
-            {history.payments.length > 0 && (
-              <table className="table">
-                <thead><tr><th>{t('common.date')}</th><th>{t('common.amount')}</th><th>{t('common.notes')}</th><th></th></tr></thead>
-                <tbody>
-                  {history.payments.map((p) => (
-                    <tr key={p.id}>
-                      <td className="nowrap">{dmy(p.payment_date)}</td>
-                      <td className="nowrap" style={{ fontWeight: 800, color: '#16a34a' }}>{fmt(p.amount)}</td>
-                      <td>{p.notes || '—'}</td>
-                      <td><button className="btn btn-danger btn-sm" onClick={() => removePayment(p, history.customer)}>{t('common.delete')}</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            <div className="modal-actions">
-              <button className="btn btn-outline" onClick={() => setHistory(null)}>{t('common.close')}</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
