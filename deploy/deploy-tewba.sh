@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------
-# نشر واجهة GesTrans على tewba.seheltech.com  (نسخة 2b6628a)
+# نشر واجهة GesTrans على tewba.seheltech.com  (نسخة 1d7808e)
 # الاستخدام:
-#   sudo bash deploy-tewba.sh /tmp/tewba-frontend-2b6628a.tar.gz
+#   sudo bash deploy-tewba.sh /tmp/tewba-frontend-1d7808e.tar.gz
 # ---------------------------------------------------------------
 set -euo pipefail
 
-ARCHIVE="${1:?استخدم: sudo bash deploy-tewba.sh /path/to/tewba-frontend-2b6628a.tar.gz}"
+ARCHIVE="${1:?استخدم: sudo bash deploy-tewba.sh /path/to/tewba-frontend-1d7808e.tar.gz}"
 SERVER_NAME="${SERVER_NAME:-tewba.seheltech.com}"
-EXPECTED_SHA256="${EXPECTED_SHA256:-9066e7d697c1f585a19398a1e6f438cc30a9d4e5de8b6834f57030ef6236655a}"
+EXPECTED_SHA256="${EXPECTED_SHA256:-fababe496e491bb0d975c003a1a5442eddb1725541ab9202e85710b526daf084}"
 
 if [[ $EUID -ne 0 ]]; then
   echo "!! شغّل السكربت بصلاحية root: sudo bash $0 $ARCHIVE" >&2
@@ -92,6 +92,6 @@ echo "==> النسخة المنشورة الآن:"
 curl -fsS "https://$SERVER_NAME/" | grep -oE 'assets/index-[A-Za-z0-9_-]+\.(js|css)' | sort -u
 
 echo
-echo "المتوقع: assets/index-ge43fJII.js و assets/index-COza5ahJ.css"
+echo "المتوقع: assets/index-DDFLEiXE.js و assets/index-D46rPkdH.css"
 echo "للرجوع عن النشر:"
 echo "  rm -rf '$WEB_ROOT' && mv '$BACKUP' '$WEB_ROOT' && systemctl reload nginx"

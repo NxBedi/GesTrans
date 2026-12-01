@@ -1,8 +1,9 @@
 # نشر الواجهة على tewba.seheltech.com
 
-هذا المجلد يحتوي حزمة النشر الخاصة بالكوميت `2b6628a`
+هذا المجلد يحتوي حزمة النشر الخاصة بالكوميت `1d7808e`
 (صفحة كشف الحساب كصفحة كاملة + إبراز بطاقات نقدية الصندوق وإجمالي الديون وأرباح الحاويات
-+ عنوان التبويب «مؤسسة التوبة» / «ETS TEWBA» + احتساب الدين القديم ضمن رأس المال).
++ عنوان التبويب «مؤسسة التوبة» / «ETS TEWBA» + احتساب الدين القديم ضمن رأس المال
++ إزالة مفهوم الديون المتأخرة).
 
 > **ملاحظة:** التغييرات واجهة فقط (Frontend). الخادم الخلفي وقاعدة البيانات لم يتغيرا،
 > لذلك لا حاجة لإعادة تشغيل الـ backend.
@@ -11,21 +12,21 @@
 
 | الملف | الوصف |
 |---|---|
-| `tewba-frontend-2b6628a.tar.gz` | محتويات `frontend/dist` جاهزة للفك في جذر الموقع |
+| `tewba-frontend-1d7808e.tar.gz` | محتويات `frontend/dist` جاهزة للفك في جذر الموقع |
 | `deploy-tewba.sh` | سكربت نشر آمن: يتحقق من البصمة، يأخذ نسخة احتياطية، يفك الحزمة، يعمل `nginx -t` ثم يعيد التحميل |
 | `README.md` | هذا الملف |
 
 - بصمة الحزمة SHA256:
-  `9066e7d697c1f585a19398a1e6f438cc30a9d4e5de8b6834f57030ef6236655a`
+  `fababe496e491bb0d975c003a1a5442eddb1725541ab9202e85710b526daf084`
 - الأصول المتوقعة بعد النشر:
-  `assets/index-ge43fJII.js` و `assets/index-COza5ahJ.css`
+  `assets/index-DDFLEiXE.js` و `assets/index-D46rPkdH.css`
 
 ## 1) رفع الحزمة إلى السيرفر
 
 من PowerShell على جهازك:
 
 ```powershell
-scp "C:\Users\LMR\projects\GesTrans\deploy\tewba-frontend-2b6628a.tar.gz" root@62.84.188.109:/tmp/
+scp "C:\Users\LMR\projects\GesTrans\deploy\tewba-frontend-1d7808e.tar.gz" root@62.84.188.109:/tmp/
 scp "C:\Users\LMR\projects\GesTrans\deploy\deploy-tewba.sh" root@62.84.188.109:/tmp/
 ```
 
@@ -34,14 +35,14 @@ scp "C:\Users\LMR\projects\GesTrans\deploy\deploy-tewba.sh" root@62.84.188.109:/
 ## 2) التنفيذ على السيرفر
 
 ```bash
-sudo bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-2b6628a.tar.gz
+sudo bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-1d7808e.tar.gz
 ```
 
 إذا لم يتمكن السكربت من اكتشاف مجلد الموقع تلقائياً:
 
 ```bash
 nginx -T | grep -nE 'server_name|root '
-sudo WEB_ROOT=/var/www/tewba bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-2b6628a.tar.gz
+sudo WEB_ROOT=/var/www/tewba bash /tmp/deploy-tewba.sh /tmp/tewba-frontend-1d7808e.tar.gz
 ```
 
 ## 3) التحقق
@@ -53,8 +54,8 @@ curl -fsS https://tewba.seheltech.com/ | grep -oE 'assets/index-[A-Za-z0-9_-]+\.
 يجب أن يظهر:
 
 ```
-assets/index-ge43fJII.js
-assets/index-COza5ahJ.css
+assets/index-DDFLEiXE.js
+assets/index-D46rPkdH.css
 ```
 
 ثم افتح الموقع وسجّل الدخول كمدير:
