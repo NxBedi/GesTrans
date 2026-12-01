@@ -396,6 +396,7 @@
     "chargesTitle": "الرسوم — {bl}",
     "customerCharges": "رسوم الزبون: {name}",
     "liquidationSettlement": "🧾 LIQUIDATION (التسوية الجمركية)",
+    "liqModalSub": "الحاوية: {container} — BL: {bl}",
     "liqPaidStatus": "✓ تم الدفع",
     "liqNotRecorded": "لم تُسجَّل بعد",
     "liqInvoiceLine": "الرقم: {number}",

@@ -396,6 +396,7 @@
     "chargesTitle": "Charges — {bl}",
     "customerCharges": "Frais du client : {name}",
     "liquidationSettlement": "🧾 LIQUIDATION (règlement douanier)",
+    "liqModalSub": "Conteneur : {container} — BL : {bl}",
     "liqPaidStatus": "✓ Payée",
     "liqNotRecorded": "Non enregistrée",
     "liqInvoiceLine": "N° : {number}",

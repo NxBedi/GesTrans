@@ -68,6 +68,8 @@ export default function ListeBL() {
 
   const [chgRow, setChgRow] = useState(null);
   const [chgDetail, setChgDetail] = useState(null);
+  const [liqRow, setLiqRow] = useState(null);
+  const [liqDetail, setLiqDetail] = useState(null);
   const [employees, setEmployees] = useState([]);
   const [accessFilter, setAccessFilter] = useState('all');
   const [selected, setSelected] = useState([]);
@@ -137,14 +139,22 @@ export default function ListeBL() {
   const openCharges = async (row) => {
     try {
       setChgDetail(await containersApi.get(row.id));
-      if (isManager) {
-        setLiqAll(await containersApi.liquidations());
-        setLiqInvForm({ invoice_number: '', entry_date: today(), amount: '' });
-        setLiqInvErr('');
-      }
       setChgRow(row);
     } catch (e) { alert(e.message); }
   };
+
+  // LIQUIDATION has its own popup, separate from the invoice/cost list.
+  const openLiquidation = async (row) => {
+    try {
+      setLiqDetail(await containersApi.get(row.id));
+      setLiqAll(await containersApi.liquidations());
+      setLiqInvForm({ invoice_number: '', entry_date: today(), amount: '' });
+      setLiqInvErr('');
+      setLiqRow(row);
+    } catch (e) { alert(e.message); }
+  };
+
+  const closeLiquidation = () => { setLiqRow(null); setLiqDetail(null); setLiqInvErr(''); };
 
   const loadCustomers = () => customersApi.list().then(setCustomers).catch(() => {});
 
@@ -248,6 +258,15 @@ export default function ListeBL() {
     refreshDashboard();
   };
 
+  const reloadLiq = async () => {
+    const id = (liqDetail || chgDetail)?.container?.id;
+    if (!id) return;
+    const fresh = await containersApi.get(id);
+    if (liqDetail) setLiqDetail(fresh);
+    if (chgDetail) setChgDetail(fresh);
+    refreshDashboard();
+  };
+
   const registerLiqInvoice = async () => {
     const liqType = types.find((t) => String(t.name).trim().toLowerCase() === 'liquidation');
     if (!liqType) { setLiqInvErr(t('containers.errorNoLiquidationType')); return; }
@@ -263,14 +282,14 @@ export default function ListeBL() {
     setLiqInvBusy(true);
     setLiqInvErr('');
     try {
-      await containersApi.addInvoice(chgDetail.container.id, {
+      await containersApi.addInvoice((liqDetail || chgDetail).container.id, {
         invoice_type_id: liqType.id,
         invoice_number: String(liqInvForm.invoice_number).trim(),
         entry_date: liqInvForm.entry_date,
         amount: amt,
         notes: '',
       });
-      await reloadChg();
+      await reloadLiq();
       setLiqAll(await containersApi.liquidations());
       load();
     } catch (e) { setLiqInvErr(e.message); }
@@ -279,8 +298,8 @@ export default function ListeBL() {
 
   const deleteLiqInvoice = async (inv) => {
     try {
-      await containersApi.removeInvoice(chgDetail.container.id, inv.id);
-      await reloadChg();
+      await containersApi.removeInvoice((liqDetail || chgDetail).container.id, inv.id);
+      await reloadLiq();
       setLiqAll(await containersApi.liquidations());
       load();
     } catch (e) { alert(e.message); }
@@ -442,13 +461,13 @@ export default function ListeBL() {
                     {r.has_liquidation ? (
                       <button
                         className="liq-pay-badge"
-                        onClick={() => openCharges(r)}
+                        onClick={() => openLiquidation(r)}
                         title={t('containers.liqPaidTitle', { amount: fmt(r.costs_amount || 0) })}
                       >
                         {t('containers.liqPaid', { amount: fmt(r.costs_amount || 0) })}
                       </button>
                     ) : (
-                      <button className="btn btn-success btn-sm" onClick={() => openCharges(r)}>{t('containers.pay')}</button>
+                      <button className="btn btn-success btn-sm" onClick={() => openLiquidation(r)}>{t('containers.pay')}</button>
                     )}
                   </td>
                 )}
@@ -561,58 +580,15 @@ export default function ListeBL() {
               />
             )}
 
-            {isManager && (() => {
-              const liqInv = chgDetail.invoices.find((i) => String(i.type_name).trim().toLowerCase() === 'liquidation');
-              return (
-                <div style={{ margin: '14px 0', padding: 14, border: '1px solid #d97706', background: liqInv ? '#f0fdf4' : '#fffbeb', borderRadius: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                    <b style={{ color: '#92400e', fontSize: 15 }}>{t('containers.liquidationSettlement')}</b>
-                    {liqInv ? (
-                      <span style={{ background: '#16a34a', color: '#fff', padding: '3px 12px', borderRadius: 20, fontWeight: 700 }}>{t('containers.liqPaidStatus')}</span>
-                    ) : (
-                      <span style={{ background: '#eab308', color: '#fff', padding: '3px 12px', borderRadius: 20, fontWeight: 700 }}>{t('containers.liqNotRecorded')}</span>
-                    )}
-                  </div>
-
-                  {liqInv ? (
-                    <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                      <ul style={{ listStyle: 'none', margin: 0, padding: 0, fontWeight: 700 }}>
-                        <li>{t('containers.liqInvoiceLine', { number: liqInv.invoice_number || '—' })}</li>
-                        <li>{t('containers.liqAmountLine', { amount: fmt(liqInv.amount) })}</li>
-                        <li>{t('containers.liqDateLine', { date: dmy(liqInv.entry_date) })}</li>
-                        <li>{t('containers.liqEnteredByLine', { name: liqInv.entered_by_name || '—' })}</li>
-                      </ul>
-                      <button className="btn btn-outline btn-sm" onClick={() => { if (confirm(t('containers.confirmDeleteLiq', { number: liqInv.invoice_number || '' }))) deleteLiqInvoice(liqInv); }}>🗑 {t('common.delete')}</button>
-                    </div>
-                  ) : (
-                    <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: 10, alignItems: 'end' }}>
-                      <div>
-                        <label className="label">{t('containers.liqNumber')} <span style={{ color: '#dc2626' }}>*</span></label>
-                        <input className="input" dir="ltr" value={liqInvForm.invoice_number}
-                          onChange={(e) => setLiqInvForm({ ...liqInvForm, invoice_number: e.target.value })} />
-                      </div>
-                      <div>
-                        <label className="label">{t('common.date')} <span style={{ color: '#dc2626' }}>*</span></label>
-                        <input className="input" type="date" value={liqInvForm.entry_date}
-                          onChange={(e) => setLiqInvForm({ ...liqInvForm, entry_date: e.target.value })} />
-                      </div>
-                      <div>
-                        <label className="label">{t('containers.amountMru', { currency: t('common.currency') })} <span style={{ color: '#dc2626' }}>*</span></label>
-                        <input className="input" type="number" step="0.01" min="0" dir="ltr" value={liqInvForm.amount}
-                          onChange={(e) => setLiqInvForm({ ...liqInvForm, amount: e.target.value })} />
-                      </div>
-                      <button className="btn" disabled={liqInvBusy} onClick={registerLiqInvoice}>{liqInvBusy ? '...' : t('containers.saveLiquidation')}</button>
-                    </div>
-                  )}
-                  {liqInvErr && <div className="form-error" style={{ marginTop: 10 }}>{liqInvErr}</div>}
-                </div>
-              );
-            })()}
-
-            {isManager && liqAll.records.length > 0 && (
-              <p className="muted" style={{ margin: '12px 0 4px', fontSize: 13 }}>
-                {t('containers.liqAuditHint')}
-              </p>
+            {isManager && (
+              <div style={{ margin: '14px 0' }}>
+                <button
+                  className="btn btn-outline btn-sm"
+                  onClick={() => { setChgRow(null); setChgDetail(null); openLiquidation(chgRow); }}
+                >
+                  {t('containers.saveLiquidation')}
+                </button>
+              </div>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '6px 0 8px', flexWrap: 'wrap', gap: 8 }}>
@@ -689,6 +665,70 @@ export default function ListeBL() {
           </div>
         </div>
       )}
+
+      {/* LIQUIDATION opens alone in its own popup, not inside the cost list */}
+      {liqRow && liqDetail && isManager && (() => {
+        const liqInv = liqDetail.invoices.find((i) => String(i.type_name).trim().toLowerCase() === 'liquidation');
+        return (
+          <div className="modal-overlay" onClick={closeLiquidation}>
+            <div className="modal" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
+              <div className="modal-title">{t('containers.liquidationSettlement')}</div>
+              <div className="modal-sub">{t('containers.liqModalSub', { bl: liqRow.bl_number, container: liqRow.container_number })}</div>
+
+              <div style={{ marginTop: 14, padding: 14, border: '1px solid #d97706', background: liqInv ? '#f0fdf4' : '#fffbeb', borderRadius: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <b style={{ color: '#92400e', fontSize: 15 }}>{t('containers.liquidationSettlement')}</b>
+                  {liqInv ? (
+                    <span style={{ background: '#16a34a', color: '#fff', padding: '3px 12px', borderRadius: 20, fontWeight: 700 }}>{t('containers.liqPaidStatus')}</span>
+                  ) : (
+                    <span style={{ background: '#eab308', color: '#fff', padding: '3px 12px', borderRadius: 20, fontWeight: 700 }}>{t('containers.liqNotRecorded')}</span>
+                  )}
+                </div>
+
+                {liqInv ? (
+                  <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, fontWeight: 700 }}>
+                      <li>{t('containers.liqInvoiceLine', { number: liqInv.invoice_number || '—' })}</li>
+                      <li>{t('containers.liqAmountLine', { amount: fmt(liqInv.amount) })}</li>
+                      <li>{t('containers.liqDateLine', { date: dmy(liqInv.entry_date) })}</li>
+                      <li>{t('containers.liqEnteredByLine', { name: liqInv.entered_by_name || '—' })}</li>
+                    </ul>
+                    <button className="btn btn-outline btn-sm" onClick={() => { if (confirm(t('containers.confirmDeleteLiq', { number: liqInv.invoice_number || '' }))) deleteLiqInvoice(liqInv); }}>🗑 {t('common.delete')}</button>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: 10, alignItems: 'end' }}>
+                    <div>
+                      <label className="label">{t('containers.liqNumber')} <span style={{ color: '#dc2626' }}>*</span></label>
+                      <input className="input" dir="ltr" value={liqInvForm.invoice_number}
+                        onChange={(e) => setLiqInvForm({ ...liqInvForm, invoice_number: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">{t('common.date')} <span style={{ color: '#dc2626' }}>*</span></label>
+                      <input className="input" type="date" value={liqInvForm.entry_date}
+                        onChange={(e) => setLiqInvForm({ ...liqInvForm, entry_date: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">{t('containers.amountMru', { currency: t('common.currency') })} <span style={{ color: '#dc2626' }}>*</span></label>
+                      <input className="input" type="number" step="0.01" min="0" dir="ltr" value={liqInvForm.amount}
+                        onChange={(e) => setLiqInvForm({ ...liqInvForm, amount: e.target.value })} />
+                    </div>
+                    <button className="btn" disabled={liqInvBusy} onClick={registerLiqInvoice}>{liqInvBusy ? '...' : t('containers.saveLiquidation')}</button>
+                  </div>
+                )}
+                {liqInvErr && <div className="form-error" style={{ marginTop: 10 }}>{liqInvErr}</div>}
+              </div>
+
+              {liqAll.records.length > 0 && (
+                <p className="muted" style={{ margin: '12px 0 4px', fontSize: 13 }}>{t('containers.liqAuditHint')}</p>
+              )}
+
+              <div className="modal-actions">
+                <button className="btn btn-outline" onClick={closeLiquidation}>{t('common.close')}</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {invDoc && (
         <div className="print-only-all" style={{ position: 'fixed', inset: 0, background: '#f1f5f9', zIndex: 200, overflow: 'auto', padding: 20 }}>
